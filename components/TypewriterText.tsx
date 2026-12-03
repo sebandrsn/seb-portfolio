@@ -14,13 +14,13 @@ export function TypewriterText() {
   useEffect(() => {
     const messages = [
       "Hello, I'm Sebastian 👋",
-      "I build scalable web apps using C#, .NET, and Next.js.",
-      "Frontend development with React, Next.js, and TypeScript is my daily bread.",
-      "Clean, maintainable code — powered by Git, Agile practices, and a passion for quality.",
-      "From databases to UIs — fullstack with .NET on the backend and modern JavaScript frameworks on the frontend.",
-      "Passionate about building robust systems with clean code, automated testing, and reliable CI/CD pipelines.",
-      "Cloud-native mindset: Azure, AWS, and edge deployments with Fastly.",
-      "Östersund-based developer with a passion for modern tech and clean code.",
+      "Full-stack dev. These days it's mostly Node.js and TypeScript.",
+      "I build tools that put AI agents to work.",
+      "Like factory: Linear issues in, reviewed pull requests out.",
+      "Plan → implement → test → review → ship. Agents run the lanes, I approve.",
+      "Less typing code, more designing the systems that write it.",
+      "Years of C# and .NET taught me to build things that last.",
+      "Building from Östersund, Sweden ❄️",
     ];
 
     let timeout: NodeJS.Timeout;
