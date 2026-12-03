@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { FaLinkedin } from "react-icons/fa";
 import { IoLogoGithub } from "react-icons/io";
 import { MdEmail } from "react-icons/md";
-import { EMAIL } from "@/data/experienceData";
+import { EMAIL } from "@/data/contact";
 
 export function Header() {
   const [initialOffset, setInitialOffset] = useState<number | null>(null);
