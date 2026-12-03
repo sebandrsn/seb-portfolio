@@ -5,6 +5,14 @@
   --foreground: #ededed; /* Light text for contrast */
 }
 
+/* One full pink, indigo, teal cycle is 50vw wide (the outro's gradient), so
+   the spotlight always holds all three colours. Shifting by one cycle loops. */
+@keyframes spectrum {
+  to {
+    background-position: 50vw 0;
+  }
+}
+
 @keyframes blink {
   50% {
     opacity: 0;
