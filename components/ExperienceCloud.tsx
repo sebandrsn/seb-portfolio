@@ -2,14 +2,14 @@
 
 import { useScroll, useTransform, motion } from "motion/react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useState } from "react";
 import AnimatedChar from "./AnimatedChar";
 import { experienceRows } from "@/data/experienceData";
 
 export default function ExperienceCloud() {
   const { scrollY } = useScroll();
 
-  const iconRandomOffset = useMemo(() => Math.random() * 200, []);
+  const [iconRandomOffset] = useState(() => Math.random() * 200);
   const iconOpacity = useTransform(
     scrollY,
     [iconRandomOffset, iconRandomOffset + 200],
