@@ -5,6 +5,12 @@
   --foreground: #ededed; /* Light text for contrast */
 }
 
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);

@@ -52,7 +52,10 @@ export function TypewriterText() {
   return (
     <div className="whitespace-pre-wrap">
       {displayed}
-      <span className="animate-pulse">|</span>
+      <span
+        aria-hidden
+        className="ml-px inline-block h-[1.15em] w-[0.55em] translate-y-[0.2em] animate-[blink_1.05s_steps(1)_infinite] bg-teal-300 motion-reduce:animate-none"
+      />
     </div>
   );
 }
