@@ -4,12 +4,15 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { HERO_HEIGHT_VH } from "@/lib/hero";
 import { mono } from "@/lib/fonts";
+import { tilt, useTilt } from "@/lib/tilt";
 
 /*
   The hero: "whoami" types itself out, then thousands of particles burst from
   the caret into the name "sebastian". Scrolling swirls them into the photo,
   each particle coloured from the picture, and the real photo fades in under
-  them. The mouse (or a finger) scatters the particles throughout.
+  them. The mouse (or a finger) scatters the particles throughout, a tap
+  sends a shockwave through them (and shatters the finished photo), and on
+  a phone tilting it shifts the dots by depth.
 
   Drawn on a canvas in one requestAnimationFrame loop; all state lives in the
   effect, outside React.
@@ -67,6 +70,7 @@ export function ParticleHero() {
   const caretRef = useRef<HTMLSpanElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
+  useTilt();
 
   useEffect(() => {
     const hero = heroRef.current!;
@@ -90,6 +94,8 @@ export function ParticleHero() {
     let frameId = 0;
     const timers: number[] = [];
     const mouse = { x: -9999, y: -9999 };
+    const waves: { x: number; y: number; t: number }[] = [];
+    let shatterAt = -1e9;
 
     const textTargets = (n: number): [number, number][] => {
       const off = document.createElement("canvas");
@@ -236,8 +242,10 @@ export function ParticleHero() {
       const p = clamp(-r.top / (r.height - innerHeight));
       if (p > 0.02) cue.style.opacity = "0";
       caption.style.opacity = String(clamp((p - 0.6) / 0.12));
+      // 1 right after a tap, back to 0 as the dots settle into the photo again.
+      const shatter = reduce ? 0 : 1 - ease(clamp((now - shatterAt) / 1600));
       const reveal = clamp((p - 0.72) / 0.18);
-      img.style.opacity = String(reveal);
+      img.style.opacity = String(reveal * (1 - shatter));
       if (r.bottom < 0 || !parts.length) return;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -252,7 +260,7 @@ export function ParticleHero() {
       const spread = Math.min(W, H) * 0.45;
       const R = W < 600 ? 70 : 110;
       const size = 2.2 + (pStep * 0.82 - 2.2) * m;
-      ctx.globalAlpha = 1 - reveal;
+      ctx.globalAlpha = Math.max(1 - reveal, shatter);
 
       for (const pt of parts) {
         let bx = pt.tx + (pt.px - pt.tx) * m;
@@ -270,6 +278,9 @@ export function ParticleHero() {
         if (!reduce) {
           bx += Math.sin(now * 0.0016 + pt.s1 * 40) * 1.4;
           by += Math.cos(now * 0.0013 + pt.s2 * 40) * 1.4;
+          // Tilt: dots shift by depth, so the swarm reads as 3D.
+          bx += tilt.x * 26 * (0.3 + pt.s2);
+          by += tilt.y * 26 * (0.3 + pt.s2);
         }
         pt.vx += (bx - pt.x) * 0.07;
         pt.vy += (by - pt.y) * 0.07;
@@ -291,15 +302,66 @@ export function ParticleHero() {
         ctx.fillRect(pt.x - size / 2, pt.y - size / 2, size, size);
       }
       ctx.globalAlpha = 1;
+
+      // Shockwave rings
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        const age = now - w.t;
+        if (age > 900) {
+          waves.splice(i, 1);
+          continue;
+        }
+        const a = 1 - age / 900;
+        const rr = (age * Math.max(W, H)) / 900;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = `rgba(219,39,119,${a})`;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, rr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(94,234,212,${a * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, rr * 0.7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const b = cv.getBoundingClientRect();
       mouse.x = e.clientX - b.left;
       mouse.y = e.clientY - b.top;
     };
     const onPointerOut = (e: PointerEvent) => {
       if (!e.relatedTarget) mouse.x = mouse.y = -9999;
+    };
+    // A finger plows through the dots, scrolling or not.
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      const b = cv.getBoundingClientRect();
+      mouse.x = t.clientX - b.left;
+      mouse.y = t.clientY - b.top;
+    };
+    const onTouchEnd = () => (mouse.x = mouse.y = -9999);
+    // A tap or click sends a shockwave through the dots.
+    const onClick = (e: MouseEvent) => {
+      if (reduce || !started) return;
+      const b = cv.getBoundingClientRect();
+      const x = e.clientX - b.left;
+      const y = e.clientY - b.top;
+      const reach = Math.max(W, H) * 0.8;
+      const power = W < 600 ? 30 : 42;
+      for (const pt of parts) {
+        const dx = pt.x - x;
+        const dy = pt.y - y;
+        const d = Math.hypot(dx, dy) || 1;
+        const f = Math.max(0, 1 - d / reach) * power * (0.6 + pt.s2 * 0.8);
+        pt.vx += (dx / d) * f;
+        pt.vy += (dy / d) * f;
+      }
+      waves.push({ x, y, t: performance.now() });
+      shatterAt = performance.now();
+      navigator.vibrate?.(12);
     };
     let resizeTimer = 0;
     const onResize = () => {
@@ -321,6 +383,10 @@ export function ParticleHero() {
       img.addEventListener("error", go, { once: true });
     }
     addEventListener("pointermove", onPointerMove);
+    addEventListener("touchstart", onTouch, { passive: true });
+    addEventListener("touchmove", onTouch, { passive: true });
+    addEventListener("touchend", onTouchEnd);
+    hero.addEventListener("click", onClick);
     document.addEventListener("pointerout", onPointerOut);
     addEventListener("resize", onResize);
 
@@ -331,6 +397,10 @@ export function ParticleHero() {
       img.removeEventListener("load", go);
       img.removeEventListener("error", go);
       removeEventListener("pointermove", onPointerMove);
+      removeEventListener("touchstart", onTouch);
+      removeEventListener("touchmove", onTouch);
+      removeEventListener("touchend", onTouchEnd);
+      hero.removeEventListener("click", onClick);
       document.removeEventListener("pointerout", onPointerOut);
       removeEventListener("resize", onResize);
     };
@@ -385,7 +455,12 @@ export function ParticleHero() {
           ref={cueRef}
           className={`${mono.className} absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-xs text-gray-500 opacity-0 transition-opacity duration-600`}
         >
-          scroll
+          <span>
+            <span className="hidden [@media(pointer:coarse)]:inline">
+              tap, tilt,{" "}
+            </span>
+            scroll
+          </span>
           <span className="animate-bounce text-xl motion-reduce:animate-none">
             ↓
           </span>
