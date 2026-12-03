@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type TouchEvent,
   type ReactNode,
 } from "react";
 import type { IconType } from "react-icons";
@@ -39,6 +40,7 @@ import {
   STATS,
 } from "@/data/about";
 import { mono } from "@/lib/fonts";
+import { tilt, useTilt, useTiltValues } from "@/lib/tilt";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ACCENTS = ["#db2777", "#6366f1", "#5eead4"];
@@ -91,13 +93,18 @@ function Bio() {
   const blobA = useTransform(scrollYProgress, [0, 1], ["-20%", "40%"]);
   const blobB = useTransform(scrollYProgress, [0, 1], ["30%", "-30%"]);
   const blobC = useTransform(scrollYProgress, [0, 1], [0.15, 0.5]);
+  const lean = useTiltValues(60);
 
   return (
     <section ref={ref} className="relative h-[260vh]">
       <div
         className={`sticky top-0 flex h-screen items-center overflow-hidden px-6 md:px-16 ${HEADER_SPACE}`}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0">
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ x: lean.x, y: lean.y }}
+        >
           <motion.div
             className="absolute top-1/4 left-0 size-[60vmax] rounded-full bg-pink-600/20 blur-[120px]"
             style={{ x: blobA }}
@@ -110,7 +117,7 @@ function Bio() {
             className="absolute top-0 right-1/4 size-[30vmax] rounded-full bg-teal-300/20 blur-[100px]"
             style={{ opacity: blobC }}
           />
-        </div>
+        </motion.div>
         <div className="relative mx-auto max-w-6xl">
           <Prompt command="cat about.md" />
           <p className="mt-6 flex flex-wrap text-3xl leading-[1.15] font-bold md:text-5xl lg:text-6xl">
@@ -236,10 +243,13 @@ function NowCard() {
   const py = useMotionValue(0);
   const tiltX = useSpring(0, { stiffness: 150, damping: 15 });
   const tiltY = useSpring(0, { stiffness: 150, damping: 15 });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const hovered = useRef(false);
   const spotlight = useMotionTemplate`radial-gradient(420px circle at ${px}px ${py}px, rgba(99, 102, 241, 0.22), transparent 65%)`;
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
+    hovered.current = true;
     const box = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - box.left;
     const y = e.clientY - box.top;
@@ -250,9 +260,20 @@ function NowCard() {
     tiltY.set((x / box.width - 0.5) * 16);
   };
   const onLeave = () => {
+    hovered.current = false;
     tiltX.set(0);
     tiltY.set(0);
   };
+  // On a phone the card follows the tilt, and the spotlight slides with it.
+  useTilt();
+  useAnimationFrame(() => {
+    const card = cardRef.current;
+    if (!tilt.on || hovered.current || !card) return;
+    tiltX.set(-tilt.y * 12);
+    tiltY.set(tilt.x * 12);
+    px.set(card.offsetWidth * (0.5 + tilt.x * 0.45));
+    py.set(card.offsetHeight * (0.5 + tilt.y * 0.45));
+  });
 
   // Shares of the pinned scroll at which each part comes in; the last ~30%
   // holds the finished card before the page moves on.
@@ -285,6 +306,7 @@ function NowCard() {
             }}
           >
             <motion.div
+              ref={cardRef}
               onPointerMove={onMove}
               onPointerLeave={onLeave}
               className="relative overflow-hidden rounded-3xl p-px"
@@ -401,7 +423,11 @@ function Hobbies() {
     [scrollYProgress, distance],
     ([p, d]: number[]) => -p * d,
   );
-  const iconShift = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const lean = useTiltValues(30);
+  const iconShift = useTransform(
+    [scrollYProgress, lean.x],
+    ([p, t]: number[]) => 80 - 160 * p + t,
+  );
 
   useEffect(() => {
     const track = trackRef.current;
@@ -446,7 +472,7 @@ function Hobbies() {
                 <motion.div
                   aria-hidden
                   className="absolute top-8 right-6 text-[9rem] md:text-[12rem]"
-                  style={{ x: iconShift, color: accent }}
+                  style={{ x: iconShift, y: lean.y, color: accent }}
                 >
                   <Icon />
                 </motion.div>
@@ -533,7 +559,8 @@ function Stat({
 
 /* Outro: a spotlight lights the text in a slowly flowing gradient and leaves
    the rest dark. On its own it sweeps back and forth like a wave; with the
-   mouse over the text it follows the pointer, and glides back when it leaves. */
+   mouse or a finger on the text it follows that, and glides back when it
+   leaves. Tilting a phone pushes it around too. */
 
 function Outro() {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -544,6 +571,7 @@ function Outro() {
   // Wave phase offsets, so the wave can pick up wherever the mouse left the light.
   const phase = useRef({ x: 0, y: 0, t: 0 });
   const reduce = useReducedMotion();
+  useTilt();
   const mask = useMotionTemplate`radial-gradient(circle ${radius}px at ${mx}px ${my}px, black 25%, transparent 70%)`;
 
   useAnimationFrame((t) => {
@@ -564,6 +592,9 @@ function Outro() {
       y =
         h * (0.5 + (reduce ? 0 : 0.25 * Math.sin(t / 1700 + phase.current.y)));
       r = window.innerWidth * 0.3;
+      // Tilting the phone pushes the light around too.
+      x += tilt.x * w * 0.35;
+      y += tilt.y * h * 0.4;
     }
     // Ease toward the target, so switching between wave and mouse glides.
     mx.set(mx.get() + (x - mx.get()) * 0.08);
@@ -576,7 +607,14 @@ function Outro() {
     const box = boxRef.current.getBoundingClientRect();
     pointer.current = { x: e.clientX - box.left, y: e.clientY - box.top };
   };
-  const onLeave = () => {
+  // On a phone a finger on the text drags the light.
+  const onTouch = (e: TouchEvent<HTMLElement>) => {
+    const t = e.touches[0];
+    if (!t || !boxRef.current) return;
+    const box = boxRef.current.getBoundingClientRect();
+    pointer.current = { x: t.clientX - box.left, y: t.clientY - box.top };
+  };
+  const release = () => {
     pointer.current = null;
     const box = boxRef.current;
     if (!box) return;
@@ -597,7 +635,10 @@ function Outro() {
       <div
         ref={boxRef}
         onPointerMove={onMove}
-        onPointerLeave={onLeave}
+        onPointerLeave={(e) => e.pointerType === "mouse" && release()}
+        onTouchStart={onTouch}
+        onTouchMove={onTouch}
+        onTouchEnd={release}
         className="relative text-[17vw] leading-[0.9] font-bold tracking-tight md:text-[13vw]"
       >
         <span className="text-[#16161a]">get in touch.</span>

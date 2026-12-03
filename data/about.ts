@@ -16,8 +16,8 @@ export const JOB = {
   title: "Tinkering with AI agents",
   role: "Full-stack developer",
   description:
-    "Outside my day job I tinker with AI agents for development. A lot of people get faster at writing code with AI, then hit a wall on everything around it: planning, tests, review. So I'm building a setup where agents take an issue in Linear all the way to a pull request, boring bits included. Always up for talking about it over a beer.",
-  tags: ["Node.js", "TypeScript", "AI agents", "Linear"],
+    "Outside my day job I tinker with AI agents for development. A lot of people get faster at writing code with AI, then hit a wall on everything around it: planning, tests, review. So I'm building a setup where agents take an issue from the tracker all the way to a pull request, boring bits included. Always up for talking about it over a beer.",
+  tags: ["Node.js", "TypeScript", "AI agents"],
 };
 
 export const HOBBIES = [
