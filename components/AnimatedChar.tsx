@@ -1,6 +1,7 @@
 import { motion, MotionValue, useTransform } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { externalLinkProps } from "@/lib/links";
 
 interface AnimatedCharProps {
   char: string;
@@ -23,7 +24,7 @@ export default function AnimatedChar({
   return (
     <motion.span style={{ opacity: charOpacity }}>
       {url ? (
-        <Link href={url} target="_blank" rel="noopener noreferrer">
+        <Link href={url} {...externalLinkProps(url)}>
           {char}
         </Link>
       ) : (

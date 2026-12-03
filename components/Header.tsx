@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { FaLinkedin } from "react-icons/fa";
 import { IoLogoGithub } from "react-icons/io";
+import { MdEmail } from "react-icons/md";
+import { EMAIL } from "@/data/experienceData";
 
 export function Header() {
   const [initialOffset, setInitialOffset] = useState<number | null>(null);
@@ -61,6 +63,7 @@ export function Header() {
             href="https://github.com/sebandrsn"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="GitHub profile"
           >
             <IoLogoGithub className="text-white" />
           </Link>
@@ -68,8 +71,12 @@ export function Header() {
             href="https://www.linkedin.com/in/sebastian-andersson-981641138"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="LinkedIn profile"
           >
             <FaLinkedin className="text-blue-900" />
+          </Link>
+          <Link href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}>
+            <MdEmail className="text-white" />
           </Link>
         </motion.div>
       </motion.h1>

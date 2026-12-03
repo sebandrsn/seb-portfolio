@@ -4,6 +4,8 @@ import { FaLinkedin } from "react-icons/fa";
 import { IoLogoGithub } from "react-icons/io";
 import { MdEmail } from "react-icons/md";
 
+export const EMAIL = "sebastiandersson@gmail.com";
+
 export interface Experience {
   id: string;
   content: string;
@@ -42,9 +44,10 @@ export const experienceRows: Experience[][] = [
   [
     {
       id: "EMail",
-      content: "sebastiandersson@gmail.com",
+      content: EMAIL,
       textColor: "text-gray-500",
       unicodeIcon: <MdEmail className="text-white" />,
+      url: `mailto:${EMAIL}`,
       ariaLabel: "Email",
     },
   ],

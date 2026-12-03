@@ -4,6 +4,7 @@ import { useScroll, useTransform, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import AnimatedChar from "./AnimatedChar";
+import { externalLinkProps } from "@/lib/links";
 import { experienceRows } from "@/data/experienceData";
 
 export default function ExperienceCloud() {
@@ -33,8 +34,7 @@ export default function ExperienceCloud() {
                   {exp.url ? (
                     <Link
                       href={exp.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      {...externalLinkProps(exp.url)}
                       aria-label={exp.ariaLabel}
                     >
                       {exp.unicodeIcon}
