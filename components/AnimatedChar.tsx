@@ -1,6 +1,6 @@
 import { motion, MotionValue, useTransform } from "motion/react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useState } from "react";
 
 interface AnimatedCharProps {
   char: string;
@@ -13,7 +13,7 @@ export default function AnimatedChar({
   scrollY,
   url,
 }: Readonly<AnimatedCharProps>) {
-  const randomOffset = useMemo(() => Math.random() * 200, []);
+  const [randomOffset] = useState(() => Math.random() * 200);
   const charOpacity = useTransform(
     scrollY,
     [randomOffset, randomOffset + 200],
