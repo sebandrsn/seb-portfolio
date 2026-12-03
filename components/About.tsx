@@ -15,6 +15,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import {
+  Fragment,
   useEffect,
   useRef,
   useState,
@@ -96,7 +97,14 @@ function Bio() {
   const lean = useTiltValues(60);
 
   return (
-    <section ref={ref} className="relative h-[260vh]">
+    <section
+      ref={ref}
+      className="relative h-[260vh]"
+      aria-labelledby="about-heading"
+    >
+      <h2 id="about-heading" className="sr-only">
+        About Sebastian
+      </h2>
       <div
         className={`sticky top-0 flex h-screen items-center overflow-hidden px-6 md:px-16 ${HEADER_SPACE}`}
       >
@@ -339,15 +347,17 @@ function NowCard() {
                   </Reveal>
                   <h2 className="mt-5 text-4xl leading-none font-bold md:text-7xl">
                     {titleWords.map((word, i) => (
-                      <Reveal
-                        key={i}
-                        as="span"
-                        progress={pinned}
-                        range={titleAt(i)}
-                        className="mr-[0.25em] inline-block"
-                      >
-                        {word}
-                      </Reveal>
+                      <Fragment key={i}>
+                        {i > 0 && " "}
+                        <Reveal
+                          as="span"
+                          progress={pinned}
+                          range={titleAt(i)}
+                          className="inline-block"
+                        >
+                          {word}
+                        </Reveal>
+                      </Fragment>
                     ))}
                   </h2>
                   <Reveal progress={pinned} range={textAt}>
@@ -444,7 +454,14 @@ function Hobbies() {
   }, [distance]);
 
   return (
-    <section ref={ref} className="relative h-[400vh]">
+    <section
+      ref={ref}
+      className="relative h-[400vh]"
+      aria-labelledby="hobbies-heading"
+    >
+      <h2 id="hobbies-heading" className="sr-only">
+        Hobbies
+      </h2>
       <div
         className={`sticky top-0 flex h-screen flex-col justify-center overflow-hidden ${HEADER_SPACE}`}
       >
@@ -631,7 +648,13 @@ function Outro() {
   };
 
   return (
-    <section className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center">
+    <section
+      className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center"
+      aria-labelledby="contact-heading"
+    >
+      <h2 id="contact-heading" className="sr-only">
+        Contact
+      </h2>
       <div
         ref={boxRef}
         onPointerMove={onMove}

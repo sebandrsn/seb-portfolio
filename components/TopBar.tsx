@@ -5,18 +5,18 @@ import { useState } from "react";
 import { FaLinkedin } from "react-icons/fa";
 import { IoLogoGithub } from "react-icons/io";
 import { MdEmail } from "react-icons/md";
-import { EMAIL } from "@/data/contact";
+import { EMAIL, GITHUB, LINKEDIN } from "@/data/contact";
 import { HERO_HEIGHT_VH, TOPBAR_AT } from "@/lib/hero";
 
 const LINKS = [
   {
-    href: "https://github.com/sebandrsn",
+    href: GITHUB,
     label: "GitHub profile",
     Icon: IoLogoGithub,
     external: true,
   },
   {
-    href: "https://www.linkedin.com/in/sebastian-andersson-981641138",
+    href: LINKEDIN,
     label: "LinkedIn profile",
     Icon: FaLinkedin,
     external: true,
