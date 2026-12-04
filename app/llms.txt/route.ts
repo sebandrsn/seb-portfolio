@@ -25,10 +25,10 @@ ${HOBBIES.map((h) => `- ${h.title}: ${h.text}`).join("\n")}
 
 ## Contact
 
-- Website: ${SITE_URL}
-- Email: ${EMAIL}
-- GitHub: ${GITHUB}
-- LinkedIn: ${LINKEDIN}
+- [Website](${SITE_URL}): this portfolio
+- [Email](mailto:${EMAIL}): ${EMAIL}
+- [GitHub](${GITHUB}): code and side projects
+- [LinkedIn](${LINKEDIN}): work history
 `;
   return new Response(text, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
