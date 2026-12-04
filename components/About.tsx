@@ -342,7 +342,7 @@ function NowCard() {
                       <span className="relative size-2.5 rounded-full bg-teal-300" />
                     </span>
                     <span className={`${mono.className} text-sm text-teal-300`}>
-                      on the side
+                      right now
                     </span>
                   </Reveal>
                   <h2 className="mt-5 text-4xl leading-none font-bold md:text-7xl">
