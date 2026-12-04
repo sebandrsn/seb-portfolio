@@ -20,7 +20,7 @@ npm run build
 | `app/page.tsx`                                       | The page, plus its JSON-LD structured data           |
 | `components/ParticleHero.tsx`                        | Particles that spell the name, then become the photo |
 | `components/TopBar.tsx`                              | Top bar that slides in after the hero                |
-| `components/About.tsx`                               | Bio, side project, hobbies and contact sections      |
+| `components/About.tsx`                               | Bio, AI agents work, hobbies and contact sections    |
 | `lib/tilt.ts`                                        | Shared phone-tilt input for the mobile effects       |
 | `data/about.ts`, `data/contact.ts`                   | All the text and links on the page                   |
 | `lib/site.ts`                                        | Site URL, title and description used everywhere      |
