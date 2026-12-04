@@ -32,24 +32,27 @@ function start() {
     ty = c1((e.beta - base.b) / 20);
     tilt.on = true;
   };
-  const listen = () => addEventListener("deviceorientation", onOrient);
-
-  // iOS only hands out motion data after a tap asks for it.
   const D = window.DeviceOrientationEvent as unknown as
     | { requestPermission?: () => Promise<string> }
     | undefined;
   if (!D) return;
-  if (typeof D?.requestPermission === "function") {
-    addEventListener(
-      "touchend",
-      () => {
-        D.requestPermission!()
-          .then((r) => r === "granted" && listen())
-          .catch(() => {});
-      },
-      { once: true },
-    );
-  } else listen();
+
+  // Listen straight away: Android Chrome sends data without asking, even
+  // though it has requestPermission too. iOS Safari sends nothing until a
+  // tap asks for it, so ask on every touch until data flows or the answer
+  // is no. A touch that ends a scroll may not count as a tap; the next will.
+  addEventListener("deviceorientation", onOrient);
+  if (typeof D.requestPermission === "function") {
+    const ask = () => {
+      if (tilt.on) return removeEventListener("touchend", ask);
+      D.requestPermission!()
+        .then((r) => {
+          if (r === "denied") removeEventListener("touchend", ask);
+        })
+        .catch(() => {});
+    };
+    addEventListener("touchend", ask);
+  }
 
   const ease = () => {
     tilt.x += (tx - tilt.x) * 0.1;
