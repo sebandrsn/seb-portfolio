@@ -216,7 +216,8 @@ function Marquee() {
       className="relative overflow-hidden py-16 text-[16vw] leading-[0.95] font-bold whitespace-nowrap select-none md:text-[11vw]"
     >
       <motion.div style={{ x: forward, skewX }} className="w-max">
-        <span className="text-transparent [-webkit-text-stroke:1px_#3a3a42]">
+        {/* A faint fill, not just a hairline: thin outlines vanish at speed. */}
+        <span className="text-white/[0.09] [-webkit-text-stroke:1.5px_rgba(255,255,255,0.3)]">
           {text}
         </span>
       </motion.div>
